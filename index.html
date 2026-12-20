@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sunga Hospital – YAKAP Medical Certificate Generator</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js" defer></script>
+</head>
+<body>
+  <!-- Application Header (Hidden on Print) -->
+  <header class="app-header no-print">
+    <div class="app-header-inner">
+      <div class="brand-group">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 6v12M6 12h12" />
+            <rect x="3" y="3" width="18" height="18" rx="4" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="app-title">SUNGA HOSPITAL &mdash; YAKAP Medical Certificate Generator</h1>
+          <p class="app-subtitle">Official Paper Template Match &middot; Print-Faithful Layout &middot; Local Session Only</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="btnNewCert" class="btn btn-outline-light" title="Start a fresh medical certificate">
+          New Certificate
+        </button>
+        <button type="button" id="btnPreviewTop" class="btn btn-outline-light" title="Open full-screen print preview">
+          Preview
+        </button>
+        <button type="button" id="btnPrintTop" class="btn btn-light" title="Print certificate">
+          Print
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile View Switcher -->
+    <div class="mobile-tabs" role="tablist" aria-label="Workspace View">
+      <button type="button" class="mobile-tab active" data-tab="form" role="tab" aria-selected="true">Entry Form</button>
+      <button type="button" class="mobile-tab" data-tab="preview" role="tab" aria-selected="false">Certificate Preview</button>
+    </div>
+  </header>
+
+  <!-- Main Two-Column Workspace -->
+  <main class="workspace">
+    <!-- LEFT SIDE: Data Entry Form -->
+    <section id="formPanel" class="form-panel no-print" aria-label="Patient and Medical Information Entry Form">
+      <div class="panel-scroll">
+        <!-- Privacy Notice -->
+        <div class="info-banner">
+          <div class="info-banner-icon" aria-hidden="true">i</div>
+          <div class="info-banner-text">
+            <strong>Data Privacy Notice (RA 10173):</strong> All patient information stays strictly in this browser session and is never transmitted or stored on a server.
+          </div>
+        </div>
+
+        <form id="medCertForm" novalidate autocomplete="off">
+          <!-- Collapsible Hospital Header & Logo Settings -->
+          <details class="form-card header-settings-card">
+            <summary class="card-summary">
+              <span class="card-title-row">
+                <span class="section-dot dot-slate"></span>
+                Hospital Header &amp; Official Logo
+              </span>
+              <span class="summary-hint">Edit header / replace logo</span>
+            </summary>
+            <div class="card-body">
+              <div class="logo-upload-row">
+                <div class="logo-thumb" id="logoThumb">
+                  <img src="assets/sunga-logo.png" alt="Sunga Hospital Logo" />
+                </div>
+                <div class="logo-upload-controls">
+                  <label for="logoFileInput" class="btn btn-secondary btn-sm file-label">
+                    Replace Logo
+                  </label>
+                  <input type="file" id="logoFileInput" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden />
+                  <button type="button" id="btnResetLogo" class="btn btn-ghost btn-sm">Restore Default</button>
+                  <p class="field-hint">Official Sunga Hospital logo loaded from your reference image.</p>
+                </div>
+              </div>
+
+              <div class="form-grid">
+                <div class="form-group full-width">
+                  <label for="hdrName">Hospital Name</label>
+                  <input type="text" id="hdrName" value="SUNGA HOSPITAL" />
+                </div>
+                <div class="form-group full-width">
+                  <label for="hdrAddress">Hospital Address</label>
+                  <input type="text" id="hdrAddress" value="3991 Rizal Avenue, Zone III, Digos City" />
+                </div>
+                <div class="form-group full-width">
+                  <label for="hdrContact">Contact Numbers Line</label>
+                  <input type="text" id="hdrContact" value="Pax No. (082) 553- 2205, Tel No. (082)553- 0016" />
+                </div>
+                <div class="form-group">
+                  <label for="hdrEmail">Email Address</label>
+                  <input type="text" id="hdrEmail" value="sungahospital@yahoo.com.ph" />
+                </div>
+                <div class="form-group">
+                  <label for="hdrAccreditation">Accreditation Line</label>
+                  <input type="text" id="hdrAccreditation" value="PHILHEALTH ACCREDITED" />
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <!-- Patient Information -->
+          <div class="form-card">
+            <div class="card-header">
+              <h2 class="card-title">
+                <span class="section-dot dot-teal"></span>
+                Patient Information
+              </h2>
+              <label class="mini-toggle" title="Format certificate text in uppercase like a classic typewriter">
+                <input type="checkbox" id="toggleUppercase" checked />
+                <span>Uppercase</span>
+              </label>
+            </div>
+            <div class="card-body">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="certDate">Certificate Date</label>
+                  <input type="date" id="certDate" />
+                  <span class="field-hint" id="certDateFormatted">Formats as MM/DD/YYYY</span>
+                </div>
+                <div class="form-group">
+                  <label for="controlNumber">Control No. <span class="optional-note">(optional)</span></label>
+                  <input type="text" id="controlNumber" value="SH-2026-0001" />
+                  <label class="inline-check">
+                    <input type="checkbox" id="showControlNumber" />
+                    <span>Show on certificate</span>
+                  </label>
+                </div>
+                <div class="form-group full-width">
+                  <label for="patientName">Patient Full Name</label>
+                  <input type="text" id="patientName" placeholder="e.g., LASTNAME, FIRSTNAME MIDDLENAME" />
+                </div>
+                <div class="form-group">
+                  <label for="patientAge">Age</label>
+                  <input type="text" id="patientAge" placeholder="e.g., 23 Y.O" />
+                  <span class="field-hint">Numbers format as e.g. 23 Y.O</span>
+                </div>
+                <div class="form-group">
+                  <label for="patientSex">Sex</label>
+                  <select id="patientSex">
+                    <option value="">&mdash; Select &mdash;</option>
+                    <option value="MALE">Male</option>
+                    <option value="FEMALE">Female</option>
+                  </select>
+                </div>
+                <div class="form-group full-width">
+                  <label for="civilStatus">Civil Status</label>
+                  <select id="civilStatus">
+                    <option value="">&mdash; Select &mdash;</option>
+                    <option value="SINGLE">Single</option>
+                    <option value="MARRIED">Married</option>
+                    <option value="WIDOWED">Widowed</option>
+                    <option value="SEPARATED">Separated</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="examStartDate">Examination Start Date</label>
+                  <input type="date" id="examStartDate" />
+                </div>
+                <div class="form-group">
+                  <div class="label-row">
+                    <label for="examEndDate">Examination End Date</label>
+                    <button type="button" id="btnSameAsStart" class="link-btn">Same as start</button>
+                  </div>
+                  <input type="date" id="examEndDate" />
+                </div>
+              </div>
+              <p id="dateValidationError" class="validation-error" hidden></p>
+            </div>
+          </div>
+
+          <!-- Medical Information -->
+          <div class="form-card">
+            <div class="card-header">
+              <h2 class="card-title">
+                <span class="section-dot dot-blue"></span>
+                Medical Information
+              </h2>
+              <span class="card-badge">Blank fields remain empty</span>
+            </div>
+            <div class="card-body">
+              <div class="form-stack">
+                <div class="form-group">
+                  <div class="label-row">
+                    <label for="complaints">Complaints</label>
+                    <span class="char-count" data-for="complaints">0 / 120</span>
+                  </div>
+                  <textarea id="complaints" rows="2" maxlength="120" placeholder="Enter presenting complaints (2 ruled lines)..."></textarea>
+                  <p class="overflow-warning" id="warnComplaints" hidden>Exceeds 2 ruled lines &mdash; shorten text so nothing is cut off when printing.</p>
+                </div>
+
+                <div class="form-group">
+                  <div class="label-row">
+                    <label for="admittingDiagnosis">Admitting Diagnosis</label>
+                    <span class="char-count" data-for="admittingDiagnosis">0 / 170</span>
+                  </div>
+                  <textarea id="admittingDiagnosis" rows="2" maxlength="170" placeholder="Enter admitting diagnosis (3 ruled lines)..."></textarea>
+                  <p class="overflow-warning" id="warnAdmitting" hidden>Exceeds 3 ruled lines &mdash; shorten text so nothing is cut off when printing.</p>
+                </div>
+
+                <div class="form-group">
+                  <div class="label-row">
+                    <label for="diagnosis">Diagnosis</label>
+                    <span class="char-count" data-for="diagnosis">0 / 180</span>
+                  </div>
+                  <textarea id="diagnosis" rows="2" maxlength="180" placeholder="Enter diagnosis (3 ruled lines)..."></textarea>
+                  <p class="overflow-warning" id="warnDiagnosis" hidden>Exceeds 3 ruled lines &mdash; shorten text so nothing is cut off when printing.</p>
+                </div>
+
+                <div class="form-group">
+                  <div class="label-row">
+                    <label for="remarks1">Remarks (Line 1)</label>
+                    <span class="char-count" data-for="remarks1">0 / 56</span>
+                  </div>
+                  <input type="text" id="remarks1" maxlength="56" placeholder="e.g., FIT TO WORK" />
+                  <div class="preset-chips" data-target="remarks1">
+                    <button type="button" class="chip-btn" data-value="FIT TO WORK">FIT TO WORK</button>
+                    <button type="button" class="chip-btn" data-value="UNFIT TO WORK FOR ___ DAYS">UNFIT TO WORK</button>
+                    <button type="button" class="chip-btn" data-value="ADVISED REST FOR ___ DAYS">ADVISED REST</button>
+                    <button type="button" class="chip-btn" data-value="FOR MEDICAL EVALUATION">FOR EVALUATION</button>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <div class="label-row">
+                    <label for="remarks2">Remarks (Line 2)</label>
+                    <span class="char-count" data-for="remarks2">0 / 56</span>
+                  </div>
+                  <input type="text" id="remarks2" maxlength="56" placeholder="e.g., THIS CERTIFICATION IS BEING ISSUED PER REQUEST" />
+                  <div class="preset-chips" data-target="remarks2">
+                    <button type="button" class="chip-btn" data-value="THIS CERTIFICATION IS BEING ISSUED PER REQUEST">PER REQUEST</button>
+                    <button type="button" class="chip-btn" data-value="FOR EMPLOYMENT PURPOSES">EMPLOYMENT</button>
+                    <button type="button" class="chip-btn" data-value="FOR SCHOOL / ACADEMIC PURPOSES">SCHOOL</button>
+                    <button type="button" class="chip-btn" data-value="FOR TRAVEL PURPOSES">TRAVEL</button>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <div class="label-row">
+                    <label for="operationPerformed">Operation Performed</label>
+                    <span class="char-count" data-for="operationPerformed">0 / 90</span>
+                  </div>
+                  <textarea id="operationPerformed" rows="2" maxlength="90" placeholder="Enter operation/procedure performed (2 ruled lines)..."></textarea>
+                  <p class="overflow-warning" id="warnOperation" hidden>Exceeds 2 ruled lines &mdash; shorten text so nothing is cut off when printing.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Physician Information & Directory -->
+          <div class="form-card">
+            <div class="card-header">
+              <h2 class="card-title">
+                <span class="section-dot dot-indigo"></span>
+                Physician Information
+              </h2>
+            </div>
+            <div class="card-body">
+              <div class="form-grid">
+                <div class="form-group full-width">
+                  <div class="label-row">
+                    <label for="physicianDirectory">Saved Physicians Directory</label>
+                    <button type="button" id="btnSavePhysician" class="link-btn">+ Save current</button>
+                  </div>
+                  <div class="dir-row">
+                    <select id="physicianDirectory">
+                      <option value="">&mdash; Select saved physician &mdash;</option>
+                    </select>
+                    <button type="button" id="btnDeletePhysician" class="btn btn-ghost btn-sm" title="Remove selected physician" disabled>Remove</button>
+                  </div>
+                </div>
+                <div class="form-group full-width">
+                  <label for="physicianName">Physician Name <span class="optional-note">(centered above LIC NO.)</span></label>
+                  <input type="text" id="physicianName" placeholder="e.g., DR. ROMEO M. SUNGA" />
+                </div>
+                <div class="form-group full-width">
+                  <label for="prcLicense">PRC License Number</label>
+                  <input type="text" id="prcLicense" placeholder="Enter verified PRC license number" />
+                </div>
+              </div>
+
+              <label class="review-checkbox-row" for="physicianReviewConfirm">
+                <input type="checkbox" id="physicianReviewConfirm" />
+                <span>
+                  I confirm this certificate will be <strong>reviewed and manually signed</strong> by the authorized physician prior to issuance. (Auto-signing is disabled.)
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Collapsible Print Calibration & Privacy Settings -->
+          <details class="form-card header-settings-card">
+            <summary class="card-summary">
+              <span class="card-title-row">
+                <span class="section-dot dot-slate"></span>
+                Print Calibration &amp; Privacy Options
+              </span>
+              <span class="summary-hint">Pre-printed pad / auto-clear</span>
+            </summary>
+            <div class="card-body">
+              <div class="settings-stack">
+                <label class="option-check">
+                  <input type="checkbox" id="preprintedMode" />
+                  <span><strong>Pre-printed paper mode</strong> &mdash; hide logo, header, labels, and underlines so only entered data prints on existing Sunga Hospital pads.</span>
+                </label>
+
+                <label class="option-check">
+                  <input type="checkbox" id="autoClearAfterPrint" />
+                  <span><strong>Auto-clear after Print / PDF (RA 10173)</strong> &mdash; wipe patient details automatically once exported.</span>
+                </label>
+
+                <div class="offset-grid">
+                  <div class="form-group">
+                    <div class="label-row">
+                      <label for="offsetX">Horizontal Offset</label>
+                      <span class="char-count" id="offsetXVal">0 mm</span>
+                    </div>
+                    <input type="range" id="offsetX" min="-20" max="20" step="1" value="0" />
+                  </div>
+                  <div class="form-group">
+                    <div class="label-row">
+                      <label for="offsetY">Vertical Offset</label>
+                      <span class="char-count" id="offsetYVal">0 mm</span>
+                    </div>
+                    <input type="range" id="offsetY" min="-20" max="20" step="1" value="0" />
+                  </div>
+                </div>
+                <button type="button" id="btnResetCalibration" class="btn btn-secondary btn-sm align-start">Reset Offsets to 0 mm</button>
+              </div>
+            </div>
+          </details>
+        </form>
+      </div>
+
+      <!-- Sticky Action Bar -->
+      <div class="action-bar no-print">
+        <button type="button" id="btnGenerate" class="btn btn-primary btn-block-sm">
+          Generate Certificate
+        </button>
+        <div class="action-row-secondary">
+          <button type="button" id="btnPreview" class="btn btn-secondary">Preview</button>
+          <button type="button" id="btnPrint" class="btn btn-secondary">Print</button>
+          <button type="button" id="btnDownloadPdf" class="btn btn-secondary">Download PDF</button>
+          <button type="button" id="btnClearForm" class="btn btn-danger-outline">Clear Form</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT SIDE: Live Certificate Preview -->
+    <section id="previewPanel" class="preview-panel" aria-label="Live Medical Certificate Preview">
+      <div class="preview-toolbar no-print">
+        <div class="preview-status">
+          <span class="status-indicator" id="liveIndicator"></span>
+          <span id="previewStatusText">Live Preview &middot; US Letter Portrait (8.5&Prime; &times; 11&Prime;)</span>
+        </div>
+        <div class="zoom-controls" aria-label="Preview Zoom">
+          <button type="button" class="zoom-btn active" data-zoom="fit" title="Fit entire page to screen">Fit Page</button>
+          <button type="button" class="zoom-btn" data-zoom="fit-width" title="Fit page width to preview panel">Fit W</button>
+          <button type="button" class="zoom-btn" data-zoom="0.75">75%</button>
+          <button type="button" class="zoom-btn" data-zoom="1">100%</button>
+        </div>
+      </div>
+
+      <div class="preview-stage" id="previewStage">
+        <div class="paper-scale-wrapper" id="paperScaleWrapper">
+          <!-- EXACT SUNGA HOSPITAL MEDICAL CERTIFICATE LAYOUT -->
+          <article id="certificateDocument" class="certificate-paper uppercase-on" aria-label="Sunga Hospital Medical Certificate">
+            <div class="certificate-outer-border" id="certificateOuterBorder">
+              <!-- Official Hospital Header -->
+              <header class="cert-header preprinted-hide">
+                <div class="cert-logo-slot">
+                  <img id="certLogoImg" src="assets/sunga-logo.png" alt="Sunga Hospital Logo" />
+                </div>
+
+                <div class="cert-hospital-details">
+                  <h2 class="cert-hospital-name" id="outHdrName">SUNGA HOSPITAL</h2>
+                  <p class="cert-hospital-line" id="outHdrAddress">3991 Rizal Avenue, Zone III, Digos City</p>
+                  <p class="cert-hospital-line" id="outHdrContact">Pax No. (082) 553- 2205, Tel No. (082)553- 0016</p>
+                  <p class="cert-hospital-line cert-email-line">
+                    Email address: <span class="cert-email-link" id="outHdrEmail">sungahospital@yahoo.com.ph</span>
+                  </p>
+                  <p class="cert-hospital-accred" id="outHdrAccreditation">PHILHEALTH ACCREDITED</p>
+                </div>
+              </header>
+
+              <!-- Single Horizontal Separator Line -->
+              <div class="cert-separator preprinted-hide" aria-hidden="true"></div>
+
+              <!-- Certificate Body (Monospace Typewriter Style Matching Reference) -->
+              <div class="cert-body-mono">
+                <!-- Optional Control No. + DATE (Upper Right) -->
+                <div class="cert-date-row">
+                  <span class="cert-control-no" id="outControlNumber" hidden>CTRL NO.: SH-2026-0001</span>
+                  <div class="cert-date-right">
+                    <span class="cert-label-mono preprinted-hide-text">DATE:</span>
+                    <span class="cert-underline cert-date-line" id="outCertDate">&nbsp;</span>
+                  </div>
+                </div>
+
+                <!-- Centered Title -->
+                <h1 class="cert-title preprinted-hide-text">MEDICAL CERTIFICATE</h1>
+
+                <!-- Patient Information Section -->
+                <div class="cert-patient-block">
+                  <div class="cert-row cert-row-certify">
+                    <span class="cert-label-mono cert-certify-indent preprinted-hide-text">This is to certify</span>
+                    <span class="cert-underline flex-fill cert-val" id="outPatientName">&nbsp;</span>
+                  </div>
+
+                  <div class="cert-row cert-row-bio">
+                    <span class="cert-label-mono preprinted-hide-text">Age</span>
+                    <span class="cert-underline cert-age-line cert-val" id="outPatientAge">&nbsp;</span>
+                    <span class="cert-label-mono preprinted-hide-text">Sex</span>
+                    <span class="cert-underline cert-sex-line cert-val" id="outPatientSex">&nbsp;</span>
+                    <span class="cert-label-mono preprinted-hide-text">Status</span>
+                    <span class="cert-underline flex-fill cert-val cert-text-center" id="outCivilStatus">&nbsp;</span>
+                  </div>
+
+                  <div class="cert-row cert-row-exam">
+                    <span class="cert-label-mono preprinted-hide-text">Examined in this Hospital from</span>
+                    <span class="cert-underline cert-exam-from" id="outExamStartDate">&nbsp;</span>
+                    <span class="cert-label-mono preprinted-hide-text">TO</span>
+                    <span class="cert-underline flex-fill cert-text-center" id="outExamEndDate">&nbsp;</span>
+                  </div>
+
+                  <div class="cert-row cert-row-because">
+                    <span class="cert-label-mono preprinted-hide-text">Because of the following:</span>
+                  </div>
+                </div>
+
+                <!-- Medical Information Section (Exact Line Counts & Indents) -->
+                <section class="cert-medical-section">
+                  <!-- COMPLAINTS: 2 lines aligned right after label -->
+                  <div class="cert-med-row cert-complaints-row">
+                    <span class="cert-label-mono cert-complaints-label preprinted-hide-text">COMPLAINTS:</span>
+                    <div class="cert-ruled-lines flex-fill">
+                      <div class="cert-line-text cert-val" id="outComplaints1">&nbsp;</div>
+                      <div class="cert-line-text cert-val" id="outComplaints2">&nbsp;</div>
+                    </div>
+                  </div>
+
+                  <!-- ADMITTING DIAGNOSIS: 3 lines (line 1 starts after label, lines 2-3 start left-aligned) -->
+                  <div class="cert-med-block cert-admitting-block">
+                    <div class="cert-med-row">
+                      <span class="cert-label-mono cert-admitting-label preprinted-hide-text">ADMITTING DIAGNOSIS:</span>
+                      <div class="cert-line-text flex-fill cert-val" id="outAdmitting1">&nbsp;</div>
+                    </div>
+                    <div class="cert-admitting-cont">
+                      <div class="cert-line-text cert-val" id="outAdmitting2">&nbsp;</div>
+                      <div class="cert-line-text cert-val" id="outAdmitting3">&nbsp;</div>
+                    </div>
+                  </div>
+
+                  <!-- DIAGNOSIS: 3 lines aligned right after label -->
+                  <div class="cert-med-row cert-diagnosis-row">
+                    <span class="cert-label-mono cert-diagnosis-label preprinted-hide-text">DIAGNOSIS:</span>
+                    <div class="cert-ruled-lines flex-fill">
+                      <div class="cert-line-text cert-val" id="outDiagnosis1">&nbsp;</div>
+                      <div class="cert-line-text cert-val" id="outDiagnosis2">&nbsp;</div>
+                      <div class="cert-line-text cert-val" id="outDiagnosis3">&nbsp;</div>
+                    </div>
+                  </div>
+
+                  <!-- REMARKS (Line 1 & Line 2, exactly as in original template) -->
+                  <div class="cert-remarks-group">
+                    <div class="cert-med-row">
+                      <span class="cert-label-mono cert-remarks-label preprinted-hide-text">REMARKS:</span>
+                      <div class="cert-line-text flex-fill cert-val" id="outRemarks1">&nbsp;</div>
+                    </div>
+                    <div class="cert-med-row">
+                      <span class="cert-label-mono cert-remarks-label preprinted-hide-text">REMARKS:</span>
+                      <div class="cert-line-text flex-fill cert-val" id="outRemarks2">&nbsp;</div>
+                    </div>
+                  </div>
+
+                  <!-- OPERATION PERFORMED: indented, 2 lines aligned after label -->
+                  <div class="cert-med-row cert-operation-row">
+                    <span class="cert-label-mono cert-operation-label preprinted-hide-text">OPERATION PERFORMED:</span>
+                    <div class="cert-ruled-lines flex-fill">
+                      <div class="cert-line-text cert-val" id="outOperation1">&nbsp;</div>
+                      <div class="cert-line-text cert-val" id="outOperation2">&nbsp;</div>
+                    </div>
+                  </div>
+                </section>
+
+                <!-- Bottom-Right Physician Signature & LIC NO. -->
+                <footer class="cert-signature-section">
+                  <div class="cert-signature-block">
+                    <div class="cert-sig-spacer" aria-hidden="true"></div>
+                    <div class="cert-physician-name cert-val" id="outPhysicianName"></div>
+                    <span class="cert-label-mono cert-lic-label preprinted-hide-text">LIC NO.:</span>
+                    <span class="cert-underline cert-text-center cert-val" id="outPrcLicense">&nbsp;</span>
+                  </div>
+                </footer>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Full-Screen Preview Modal -->
+  <div id="previewModal" class="modal-backdrop no-print" hidden role="dialog" aria-modal="true" aria-labelledby="previewModalTitle">
+    <div class="modal-dialog modal-preview">
+      <div class="modal-header">
+        <h2 id="previewModalTitle" class="modal-title">Print Preview &mdash; Sunga Hospital Medical Certificate</h2>
+        <div class="modal-header-actions">
+          <button type="button" id="btnModalPrint" class="btn btn-primary btn-sm">Print</button>
+          <button type="button" id="btnModalPdf" class="btn btn-secondary btn-sm">Download PDF</button>
+          <button type="button" id="btnClosePreviewModal" class="btn btn-ghost btn-sm" aria-label="Close preview">&times; Close</button>
+        </div>
+      </div>
+      <div class="modal-preview-body" id="modalPreviewBody"></div>
+    </div>
+  </div>
+
+  <!-- In-Page Confirmation Modal -->
+  <div id="confirmModal" class="modal-backdrop no-print" hidden role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-dialog modal-confirm">
+      <div class="modal-header">
+        <h2 id="confirmModalTitle" class="modal-title">Confirm Action</h2>
+      </div>
+      <div class="modal-body">
+        <p id="confirmModalMessage"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="btnConfirmCancel" class="btn btn-secondary">Cancel</button>
+        <button type="button" id="btnConfirmOk" class="btn btn-primary">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast no-print" role="status" aria-live="polite" hidden></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
