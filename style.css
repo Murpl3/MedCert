@@ -758,7 +758,7 @@ body {
 }
 
 .certificate-outer-border {
-  border: 1.5px solid #000000;
+  border: none;
   width: 100%;
   height: 100%;
   padding: 0.28in 0.34in 0.34in;
